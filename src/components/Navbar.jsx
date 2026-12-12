@@ -1,18 +1,19 @@
-function Navbar() {
+function Navbar({ watchlistCount, view, onNavigate }) {
   return (
     <header className="navbar">
-      <a className="navbar-logo" href="#">
+      <button type="button" className="navbar-logo" onClick={() => onNavigate("home")}>
         Stream<span>Vibe</span>
-      </a>
+      </button>
       <nav className="navbar-links">
-        <a href="#">Home</a>
-        <a href="#trending">Trending</a>
-        <a href="#comedy">Comedy</a>
-        <a href="#drama">Drama</a>
+        <button type="button" className={view === "home" ? "nav-link-active" : ""} onClick={() => onNavigate("home")}>Home</button>
+        <a href="#browse" onClick={() => onNavigate("home")}>Browse</a>
+        <a href="#trending" onClick={() => onNavigate("home")}>Trending</a>
+        <button type="button" className={view === "watchlist" ? "nav-link-active" : ""} onClick={() => onNavigate("watchlist")}>
+          My Watchlist
+          <span className="watchlist-count" aria-label={`${watchlistCount} saved shows`}>{watchlistCount}</span>
+        </button>
       </nav>
-      <div className="navbar-avatar" aria-label="Profile">
-        A
-      </div>
+      <div className="navbar-avatar" aria-label="Profile">A</div>
     </header>
   );
 }
