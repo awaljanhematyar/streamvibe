@@ -1,17 +1,28 @@
-function Navbar({ watchlistCount, view, onNavigate }) {
+import { Link, NavLink } from "react-router-dom";
+
+function Navbar({ watchlistCount }) {
   return (
     <header className="navbar">
-      <button type="button" className="navbar-logo" onClick={() => onNavigate("home")}>
+      <Link to="/" className="navbar-logo">
         Stream<span>Vibe</span>
-      </button>
-      <nav className="navbar-links">
-        <button type="button" className={view === "home" ? "nav-link-active" : ""} onClick={() => onNavigate("home")}>Home</button>
-        <a href="#browse" onClick={() => onNavigate("home")}>Browse</a>
-        <a href="#trending" onClick={() => onNavigate("home")}>Trending</a>
-        <button type="button" className={view === "watchlist" ? "nav-link-active" : ""} onClick={() => onNavigate("watchlist")}>
+      </Link>
+      <nav className="navbar-links" aria-label="Main navigation">
+        <NavLink
+          to="/"
+          end
+          className={({ isActive }) => (isActive ? "nav-link-active" : "")}
+        >
+          Home
+        </NavLink>
+        <NavLink
+          to="/watchlist"
+          className={({ isActive }) => (isActive ? "nav-link-active" : "")}
+        >
           My Watchlist
-          <span className="watchlist-count" aria-label={`${watchlistCount} saved shows`}>{watchlistCount}</span>
-        </button>
+          <span className="watchlist-count" aria-label={`${watchlistCount} saved shows`}>
+            {watchlistCount}
+          </span>
+        </NavLink>
       </nav>
       <div className="navbar-avatar" aria-label="Profile">A</div>
     </header>

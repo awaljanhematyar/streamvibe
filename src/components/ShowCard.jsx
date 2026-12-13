@@ -1,40 +1,56 @@
-function ShowCard({ show, isInWatchlist, onSelect, onToggleWatchlist }) {
+import { Link } from "react-router-dom";
+import { genreLabel, premiereYear, ratingLabel } from "../utils/format";
+
+function ShowCard({ show, isInWatchlist, onToggleWatchlist }) {
+  // Some TVMaze shows have image: null, so guard before reading image.medium.
+  const posterUrl = show.image?.medium;
+
   return (
     <article className="show-card">
-      <div
-        className="show-poster"
-        style={{ background: show.poster }}
-        role="button"
-        tabIndex={0}
-        aria-label={`View details for ${show.title}`}
-        onClick={() => onSelect(show)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            onSelect(show);
-          }
-        }}
-      >
-        <span className="show-poster-title">{show.title}</span>
-        <span className="show-genre">{show.genre}</span>
+      <div className="show-poster">
+        <Link
+          to={`/show/${show.id}`}
+          className="show-poster-link"
+          aria-label={`View details for ${show.name}`}
+        >
+          {posterUrl ? (
+            <img
+              className="show-poster-image"
+              src={posterUrl}
+              alt={`${show.name} poster`}
+              loading="lazy"
+            />
+          ) : (
+            <span className="show-poster-placeholder">
+              <span className="show-poster-title">{show.name}</span>
+            </span>
+          )}
+          {show.genres?.[0] && <span className="show-genre">{show.genres[0]}</span>}
+        </Link>
         <button
           type="button"
           className={`heart-button${isInWatchlist ? " heart-button-active" : ""}`}
           aria-pressed={isInWatchlist}
-          aria-label={isInWatchlist ? `Remove ${show.title} from Watchlist` : `Add ${show.title} to Watchlist`}
+          aria-label={
+            isInWatchlist
+              ? `Remove ${show.name} from Watchlist`
+              : `Add ${show.name} to Watchlist`
+          }
           title={isInWatchlist ? "Remove from Watchlist" : "Add to Watchlist"}
-          onClick={(event) => { event.stopPropagation(); onToggleWatchlist(show.id); }}
+          onClick={() => onToggleWatchlist(show.id)}
         >
           {isInWatchlist ? "♥" : "♡"}
         </button>
       </div>
       <div className="show-info">
         <h3>
-          <button type="button" className="show-title-button" onClick={() => onSelect(show)}>
-            {show.title}
-          </button>
+          <Link to={`/show/${show.id}`} className="show-title-link">
+            {show.name}
+          </Link>
         </h3>
-        <p>{show.year} · {show.genre} · ★ {show.rating.toFixed(1)}</p>
+        <p>
+          {premiereYear(show)} · {genreLabel(show)} · {ratingLabel(show)}
+        </p>
       </div>
     </article>
   );
