@@ -5,7 +5,7 @@ import GenreFilter from "../components/GenreFilter";
 import ShowCard from "../components/ShowCard";
 import ShowRow from "../components/ShowRow";
 import { ErrorMessage, Loading } from "../components/StatusMessage";
-import { fetchShows } from "../api/tvmaze";
+import { fetchShows, searchShows } from "../api/tvmaze";
 
 function HomePage({ watchlistIds, onToggleWatchlist }) {
   const [shows, setShows] = useState([]);
@@ -15,6 +15,10 @@ function HomePage({ watchlistIds, onToggleWatchlist }) {
 
   // Search, genre and sort state live on the Home page.
   const [search, setSearch] = useState("");
+  const [submittedSearch, setSubmittedSearch] = useState("");
+  const [searchResults, setSearchResults] = useState(null);
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchError, setSearchError] = useState(null);
   const [activeGenre, setActiveGenre] = useState("All");
   const [sortBy, setSortBy] = useState("featured");
 
@@ -42,6 +46,44 @@ function HomePage({ watchlistIds, onToggleWatchlist }) {
     return () => controller.abort();
   }, [reloadKey]);
 
+  // Live search: submitting the search box calls the TVMaze
+  // /search/shows endpoint, so titles outside the loaded catalogue
+  // (for example "Stranger Things") are found too.
+  useEffect(() => {
+    if (!submittedSearch) return undefined;
+    const controller = new AbortController();
+    async function runSearch() {
+      setIsSearching(true);
+      setSearchError(null);
+      try {
+        const results = await searchShows(submittedSearch, controller.signal);
+        setSearchResults(results);
+      } catch (loadError) {
+        if (loadError.name !== "AbortError") {
+          setSearchError("Search failed. Check your connection and try again.");
+          setSearchResults([]);
+        }
+      } finally {
+        if (!controller.signal.aborted) setIsSearching(false);
+      }
+    }
+    runSearch();
+    return () => controller.abort();
+  }, [submittedSearch]);
+
+  function handleSearchSubmit() {
+    setSubmittedSearch(search.trim());
+  }
+
+  function handleSearchClear() {
+    setSearch("");
+    setSubmittedSearch("");
+    setSearchResults(null);
+    setSearchError(null);
+    setIsSearching(false);
+    setActiveGenre("All");
+  }
+
   if (isLoading) {
     return <Loading message="Loading live shows from TVMaze…" />;
   }
@@ -63,9 +105,9 @@ function HomePage({ watchlistIds, onToggleWatchlist }) {
 
   // The filtered list is derived on every render, never duplicated in state.
   // Search and genre apply together, on the live data.
-  const filteredShows = shows
+  const browseSource = submittedSearch ? (searchResults ?? []) : shows;
+  const filteredShows = browseSource
     .filter((show) => activeGenre === "All" || show.genres?.includes(activeGenre))
-    .filter((show) => show.name.toLowerCase().includes(search.trim().toLowerCase()))
     .sort((a, b) => {
       if (sortBy === "rating") {
         return (b.rating?.average ?? -1) - (a.rating?.average ?? -1);
@@ -100,12 +142,19 @@ function HomePage({ watchlistIds, onToggleWatchlist }) {
         <div className="browse-header">
           <h2>Browse Shows</h2>
           <p>
-            {filteredShows.length} of {shows.length} shows · live from TVMaze
+            {submittedSearch
+              ? `${filteredShows.length} result${filteredShows.length === 1 ? "" : "s"} for '${submittedSearch}' · live from TVMaze`
+              : `${filteredShows.length} of ${shows.length} shows · live from TVMaze`}
           </p>
         </div>
 
         <div className="controls">
-          <SearchBar search={search} onSearchChange={setSearch} />
+          <SearchBar
+            search={search}
+            onSearchChange={setSearch}
+            onSearchSubmit={handleSearchSubmit}
+            onSearchClear={handleSearchClear}
+          />
           <label className="sort-control">
             Sort by
             <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
@@ -119,7 +168,11 @@ function HomePage({ watchlistIds, onToggleWatchlist }) {
 
         <GenreFilter genres={genres} activeGenre={activeGenre} onGenreChange={setActiveGenre} />
 
-        {filteredShows.length === 0 ? (
+        {isSearching ? (
+          <Loading message={`Searching TVMaze for '${submittedSearch}'…`} />
+        ) : searchError ? (
+          <ErrorMessage message={searchError} onRetry={handleSearchSubmit} />
+        ) : filteredShows.length === 0 ? (
           <div className="empty-state">
             <p className="empty-state-title">
               {search.trim()
@@ -130,10 +183,7 @@ function HomePage({ watchlistIds, onToggleWatchlist }) {
             <button
               type="button"
               className="browse-button"
-              onClick={() => {
-                setSearch("");
-                setActiveGenre("All");
-              }}
+              onClick={handleSearchClear}
             >
               Clear search and filters
             </button>

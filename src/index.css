@@ -256,7 +256,9 @@ button { font: inherit; cursor: pointer; }
 .browse-header h2, .watchlist-header h2 { font-size: 1.6rem; }
 .browse-header p { color: #9a9aa5; }
 .controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-bottom: 1rem; }
-.search-bar { position: relative; flex: 1 1 280px; max-width: 520px; }
+.search-bar { position: relative; flex: 1 1 320px; max-width: 560px; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: end; }
+.search-bar label { flex: 1 1 100%; }
+.search-bar input { flex: 1 1 200px; width: auto; }
 .search-bar label { display: block; margin-bottom: 0.4rem; color: #c9c9d1; font-size: 0.9rem; font-weight: 600; }
 .search-bar input {
   width: 100%; padding: 0.8rem 2.6rem 0.8rem 1rem; border: 1px solid #33333f;

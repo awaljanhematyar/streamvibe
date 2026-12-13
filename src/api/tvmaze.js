@@ -20,3 +20,12 @@ export function fetchShows(signal) {
 export function fetchShow(id, signal) {
   return fetchJson(`${API_BASE}/shows/${id}`, signal);
 }
+
+// GET /search/shows?q=<term> returns [{ score, show }, ...]; unwrap to shows.
+export async function searchShows(term, signal) {
+  const data = await fetchJson(
+    `${API_BASE}/search/shows?q=${encodeURIComponent(term)}`,
+    signal
+  );
+  return Array.isArray(data) ? data.map((item) => item.show).filter(Boolean) : [];
+}
