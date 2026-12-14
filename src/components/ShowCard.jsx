@@ -1,7 +1,12 @@
 import { Link } from "react-router-dom";
 import { genreLabel, premiereYear, ratingLabel } from "../utils/format";
+import { useWatchlist } from "../context/WatchlistContext";
+import StarRating from "./StarRating";
 
-function ShowCard({ show, isInWatchlist, onToggleWatchlist }) {
+function ShowCard({ show }) {
+  // Week 4: watchlist state comes from Context, not props.
+  const { isInWatchlist, toggleWatchlist } = useWatchlist();
+  const inWatchlist = isInWatchlist(show.id);
   // Some TVMaze shows have image: null, so guard before reading image.medium.
   const posterUrl = show.image?.medium;
 
@@ -29,17 +34,17 @@ function ShowCard({ show, isInWatchlist, onToggleWatchlist }) {
         </Link>
         <button
           type="button"
-          className={`heart-button${isInWatchlist ? " heart-button-active" : ""}`}
-          aria-pressed={isInWatchlist}
+          className={`heart-button${inWatchlist ? " heart-button-active" : ""}`}
+          aria-pressed={inWatchlist}
           aria-label={
-            isInWatchlist
+            inWatchlist
               ? `Remove ${show.name} from Watchlist`
               : `Add ${show.name} to Watchlist`
           }
-          title={isInWatchlist ? "Remove from Watchlist" : "Add to Watchlist"}
-          onClick={() => onToggleWatchlist(show.id)}
+          title={inWatchlist ? "Remove from Watchlist" : "Add to Watchlist"}
+          onClick={() => toggleWatchlist(show)}
         >
-          {isInWatchlist ? "♥" : "♡"}
+          {inWatchlist ? "♥" : "♡"}
         </button>
       </div>
       <div className="show-info">
@@ -51,6 +56,7 @@ function ShowCard({ show, isInWatchlist, onToggleWatchlist }) {
         <p>
           {premiereYear(show)} · {genreLabel(show)} · {ratingLabel(show)}
         </p>
+        <StarRating showId={show.id} showName={show.name} />
       </div>
     </article>
   );

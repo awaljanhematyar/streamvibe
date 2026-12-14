@@ -1,6 +1,9 @@
 import { Link, NavLink } from "react-router-dom";
+import { useWatchlist } from "../context/WatchlistContext";
 
-function Navbar({ watchlistCount }) {
+function Navbar() {
+  const { watchlist } = useWatchlist();
+  const watchlistCount = watchlist.length;
   return (
     <header className="navbar">
       <Link to="/" className="navbar-logo">

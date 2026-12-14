@@ -7,7 +7,7 @@ import ShowRow from "../components/ShowRow";
 import { ErrorMessage, Loading } from "../components/StatusMessage";
 import { fetchShows, searchShows } from "../api/tvmaze";
 
-function HomePage({ watchlistIds, onToggleWatchlist }) {
+function HomePage() {
   const [shows, setShows] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -132,8 +132,6 @@ function HomePage({ watchlistIds, onToggleWatchlist }) {
   const comedy = shows.filter((show) => show.genres?.includes("Comedy")).slice(0, 12);
   const drama = shows.filter((show) => show.genres?.includes("Drama")).slice(0, 12);
 
-  const rowProps = { watchlistIds, onToggleWatchlist };
-
   return (
     <>
       {featured && <Hero featured={featured} />}
@@ -191,20 +189,15 @@ function HomePage({ watchlistIds, onToggleWatchlist }) {
         ) : (
           <div className="show-grid">
             {filteredShows.map((show) => (
-              <ShowCard
-                key={show.id}
-                show={show}
-                isInWatchlist={watchlistIds.includes(show.id)}
-                onToggleWatchlist={onToggleWatchlist}
-              />
+              <ShowCard key={show.id} show={show} />
             ))}
           </div>
         )}
       </section>
 
-      <ShowRow id="trending" title="Trending Now" shows={trending} {...rowProps} />
-      <ShowRow id="comedy" title="Comedy" shows={comedy} {...rowProps} />
-      <ShowRow id="drama" title="Drama" shows={drama} {...rowProps} />
+      <ShowRow id="trending" title="Trending Now" shows={trending} />
+      <ShowRow id="comedy" title="Comedy" shows={comedy} />
+      <ShowRow id="drama" title="Drama" shows={drama} />
     </>
   );
 }

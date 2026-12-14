@@ -3,8 +3,11 @@ import { Link, useParams } from "react-router-dom";
 import { ErrorMessage, Loading } from "../components/StatusMessage";
 import { fetchShow } from "../api/tvmaze";
 import { genreLabel, ratingLabel, stripHtml } from "../utils/format";
+import { useWatchlist } from "../context/WatchlistContext";
+import StarRating from "../components/StarRating";
 
-function ShowDetailsPage({ watchlistIds, onToggleWatchlist }) {
+function ShowDetailsPage() {
+  const { isInWatchlist, toggleWatchlist } = useWatchlist();
   // The :id part of the /show/:id route.
   const { id } = useParams();
   const [show, setShow] = useState(null);
@@ -50,7 +53,7 @@ function ShowDetailsPage({ watchlistIds, onToggleWatchlist }) {
     );
   }
 
-  const isInWatchlist = watchlistIds.includes(show.id);
+  const inWatchlist = isInWatchlist(show.id);
   const posterUrl = show.image?.original ?? show.image?.medium;
   // The TVMaze summary contains HTML; strip the tags and show plain text.
   const summary = stripHtml(show.summary);
@@ -110,12 +113,17 @@ function ShowDetailsPage({ watchlistIds, onToggleWatchlist }) {
 
           <button
             type="button"
-            className={`watchlist-button${isInWatchlist ? " watchlist-button-active" : ""}`}
-            aria-pressed={isInWatchlist}
-            onClick={() => onToggleWatchlist(show.id)}
+            className={`watchlist-button${inWatchlist ? " watchlist-button-active" : ""}`}
+            aria-pressed={inWatchlist}
+            onClick={() => toggleWatchlist(show)}
           >
-            {isInWatchlist ? "♥ In your Watchlist" : "♡ Add to Watchlist"}
+            {inWatchlist ? "♥ In your Watchlist" : "♡ Add to Watchlist"}
           </button>
+
+          <div className="details-rating">
+            <h2>Your rating</h2>
+            <StarRating showId={show.id} showName={show.name} size="large" />
+          </div>
         </div>
       </div>
     </section>
